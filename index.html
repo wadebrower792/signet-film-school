@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Signet AI Film School — AI Filmmaking Mastery</title>
+<meta name="description" content="A professional 16-week semester in cinematic AI film production: 6 units, 22 lessons, capstone film, Certificate of Mastery. Professor Orion Vale, Lead Instructor.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90' fill='%23c9a227'>◈</text></svg>">
+</head>
+<body>
+
+<div id="gate" class="hidden">
+  <div class="gbox">
+    <div class="seal">◈</div>
+    <h2>SIGNET AI FILM SCHOOL</h2>
+    <p>Enrolled students only. Enter the access code from your enrollment delivery to open the semester.</p>
+    <input id="gate-code" type="text" placeholder="ACCESS CODE" autocomplete="off" spellcheck="false">
+    <div class="err" id="gate-err"></div>
+    <button class="btn" id="gate-btn" style="width:100%">Enter the School</button>
+    <p style="margin-top:14px;font-size:13px">Purchased on Gumroad? Your code is in your purchase delivery email and your Gumroad library.</p>
+  </div>
+</div>
+
+<header class="site">
+  <div class="bar">
+    <a class="brand" href="#/">
+      <span class="seal">◈</span>
+      <span><span class="name">SIGNET</span><br><span class="sub">AI Film School</span></span>
+    </a>
+    <nav class="main">
+      <a href="#/" data-nav="home">Course</a>
+      <a href="#/dashboard" data-nav="dashboard">My Progress</a>
+      <a href="#/mentor" data-nav="mentor">Ask Professor Vale</a>
+      <a href="#/certificate" data-nav="certificate">Certificate</a>
+    </nav>
+  </div>
+  <div class="progress-strip"><i id="top-progress"></i></div>
+</header>
+
+<main class="wrap" id="view"></main>
+
+<footer class="site">
+  ◈ SIGNET AI FILM SCHOOL · AI Filmmaking Mastery · Professor Orion Vale, Lead Instructor<br>
+  6 Units · 22 Lessons · 16 Weeks · 96 Academic Hours · Capstone Film · Certificate of Mastery
+</footer>
+
+<script src="course-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
