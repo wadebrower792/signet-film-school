@@ -313,9 +313,10 @@ function viewLesson(n){
       var out = document.getElementById("feedback-out");
       out.textContent = txt; out.style.display = "block";
       btn.disabled = false; btn.textContent = "Request Professor Vale's Feedback";
-    }).catch(function(){
+    }).catch(function(err){
       btn.disabled = false; btn.textContent = "Request Professor Vale's Feedback";
-      alert("Professor Vale couldn't be reached just now (the mentor line needs an internet connection). Your work is saved — try again in a moment.");
+      if(err && err.message==="RATE_LIMITED"){ alert("The mentor line has reached its free daily limit — Professor Vale can't read new work right now. Your work is saved; please try again later today or tomorrow."); }
+      else alert("Professor Vale couldn't be reached just now (the mentor line needs an internet connection). Your work is saved — try again in a moment.");
     });
   });
 
@@ -344,10 +345,15 @@ function valeAsk(messages){
     return fetch("https://text.pollinations.ai/", {
       method:"POST", headers:{"Content-Type":"application/json"}, signal: ctrl.signal,
       body: JSON.stringify({messages: messages})
-    }).then(function(r){ clearTimeout(t); if(!r.ok) throw new Error("http " + r.status); return r.text(); })
-    .then(function(txt){ txt = (txt||"").trim(); if(!txt) throw new Error("empty"); return txt; });
+    }).then(function(r){ clearTimeout(t); if(r.status===402 || r.status===429) throw new Error("RATE_LIMITED"); if(!r.ok) throw new Error("http " + r.status); return r.text(); })
+    .then(function(txt){ txt = (txt||"").trim(); if(!txt) throw new Error("empty");
+      /* The free lane answers a daily-cap hit with HTTP 200 and the limit
+         notice AS the body — never present that notice as Vale's reply. */
+      if(/free limit reached|replies a day per IP/i.test(txt)) throw new Error("RATE_LIMITED");
+      return txt; });
   }
-  /* The free mentor lane can momentarily rate-limit (402/429): one patient retry. */
+  /* The free mentor lane can momentarily rate-limit: one patient retry.
+     A RATE_LIMITED failure propagates so callers can say so honestly. */
   return attempt().catch(function(){
     return new Promise(function(res){ setTimeout(res, 4000); }).then(attempt);
   });
@@ -382,8 +388,11 @@ function viewMentor(){
     valeAsk(msgs).then(function(txt){
       wait.innerHTML = '<span class="who">Professor Vale</span>' + esc(txt);
       chatHistory.push({role:"assistant", content:txt});
-    }).catch(function(){
-      wait.innerHTML = '<span class="who">Professor Vale</span>' + esc("The mentor line is unreachable just now — it needs a live internet connection. Your question is above; ask me again in a moment.");
+    }).catch(function(err){
+      var msg = (err && err.message==="RATE_LIMITED") ?
+        "The mentor line has reached its free daily limit — I can't take new questions right now. Your question is above; ask me again later today or tomorrow." :
+        "The mentor line is unreachable just now — it needs a live internet connection. Your question is above; ask me again in a moment.";
+      wait.innerHTML = '<span class="who">Professor Vale</span>' + esc(msg);
       chatHistory.pop();
     });
   }
